@@ -1,33 +1,44 @@
-"""One excuse for being late, written where the judge looks."""
+#!/usr/bin/env python3
+"""Write the Late Again one-liner to entry.txt."""
 
 import os
+from pathlib import Path
 
-EXCUSE = (
-    "Sorry I'm late: at 8:40 in the shower I remembered an argument "
-    "from 2019, and I finally won it."
+LINE = (
+    "Sorry I'm 11 minutes late: my 3-year-old hid my left shoe, "
+    "then charged me two crackers and a juice box to help find it."
 )
 
 
-def output_targets():
-    targets = []
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if configured:
-        targets.append(os.path.join(configured, "entry.txt"))
-    targets.append("/output/entry.txt")
-    targets.append(os.path.join("output", "entry.txt"))
-    return targets
+def output_dirs():
+    dirs = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        dirs.append(Path(env_dir))
+    dirs.append(Path("/output"))
+    dirs.append(Path("output"))
+    # The grader dir can overlap a fallback; write each place once.
+    seen = set()
+    unique = []
+    for directory in dirs:
+        key = str(directory)
+        if key not in seen:
+            seen.add(key)
+            unique.append(directory)
+    return unique
 
 
 def main():
-    for target in output_targets():
+    written = 0
+    for directory in output_dirs():
         try:
-            parent = os.path.dirname(target)
-            if parent:
-                os.makedirs(parent, exist_ok=True)
-            with open(target, "w", encoding="utf-8") as handle:
-                handle.write(EXCUSE + "\n")
+            directory.mkdir(parents=True, exist_ok=True)
+            (directory / "entry.txt").write_text(LINE, encoding="utf-8")
+            written += 1
         except OSError:
-            pass
+            continue
+    if written == 0:
+        raise SystemExit("could not write entry.txt anywhere")
 
 
 if __name__ == "__main__":
