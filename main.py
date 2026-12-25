@@ -1,34 +1,26 @@
-#!/usr/bin/env python3
-"""Late Again entry: the toddler was sitting on the evidence."""
-
 import os
 
-EXCUSE = (
-    "Sorry I'm 11 minutes late: my 3-year-old hid my left shoe, "
-    "charged me two crackers and a juice box, then stood up. "
-    "She'd been sitting on it."
-)
+LINE = "Sorry I'm 11 minutes late: my 3-year-old hid my left shoe, charged me two crackers and a juice box, then stood up. She'd been sitting on it."
 
 
-def targets():
-    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    places = [chosen, "/output", "output"] if chosen else ["/output", "output"]
-    return list(dict.fromkeys(places))
+def write_to(path):
+    try:
+        directory = os.path.dirname(path)
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(LINE)
+    except OSError:
+        pass
 
 
-def emit():
-    delivered = False
-    for place in targets():
-        try:
-            os.makedirs(place, exist_ok=True)
-            with open(os.path.join(place, "entry.txt"), "w", encoding="utf-8") as fh:
-                fh.write(EXCUSE)
-            delivered = True
-        except OSError:
-            pass
-    if not delivered:
-        raise SystemExit("entry.txt could not be written")
+def main():
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if output_dir:
+        write_to(os.path.join(output_dir, "entry.txt"))
+    write_to("/output/entry.txt")
+    write_to(os.path.join(".", "output", "entry.txt"))
 
 
 if __name__ == "__main__":
-    emit()
+    main()
